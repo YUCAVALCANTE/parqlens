@@ -1,0 +1,66 @@
+name: Publicar
+
+# Dispara quando uma Release é publicada no GitHub. Publica primeiro no TestPyPI e,
+# depois da aprovação do mantenedor no ambiente "pypi", no PyPI. Usa Trusted Publishing
+# (OIDC): não há token nem senha guardados no repositório.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Conferir versão x tag
+        run: |
+          versao=$(PYTHONPATH=src python -c "import ode_pacote;print(ode_pacote.__version__)")
+          test "v$versao" = "${{ github.event.release.tag_name }}" || {
+            echo "::error::pyproject tem $versao, a tag é ${{ github.event.release.tag_name }}"; exit 1; }
+      - run: |
+          pip install build twine
+          python -m build
+          twine check --strict dist/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  testpypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/ode-pacote
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  pypi:
+    needs: testpypi
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/ode-pacote
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

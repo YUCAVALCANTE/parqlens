@@ -1,6 +1,10 @@
 # Changelog
 
-Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões: [SemVer](https://semver.org/lang/pt-BR/).
+All notable changes are documented here, following Keep a Changelog and SemVer.
 
-## [Não publicado]
-- Estrutura inicial a partir do `ode-template`.
+## [0.1.0] - Unreleased
+
+### Added
+- Recursive local Parquet footer scan and versioned JSON manifests.
+- Strict schema comparison, contract validation and machine-readable reports.
+- Read-only CLI with explicit exit codes and automated tests.

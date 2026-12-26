@@ -55,10 +55,7 @@ def main(argv: list[str] | None = None) -> int:
             report = validate(manifest, expected)
         else:
             baseline, candidate = load(args.baseline), load(args.candidate)
-            if (
-                baseline["kind"] != "parqlens-manifest"
-                or candidate["kind"] != "parqlens-manifest"
-            ):
+            if baseline["kind"] != "parqlens-manifest" or candidate["kind"] != "parqlens-manifest":
                 raise ValueError("compare expects two manifests")
             report = compare(baseline, candidate)
         _write(report, args.output)

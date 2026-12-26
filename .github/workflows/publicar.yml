@@ -20,10 +20,12 @@ jobs:
         with:
           python-version: "3.12"
       - name: Conferir versão x tag
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          versao=$(python -c "import runpy;print(runpy.run_path('src/parquetguard/_version.py')['__version__'])")
-          test "v$versao" = "${{ github.event.release.tag_name }}" || {
-            echo "::error::pyproject tem $versao, a tag é ${{ github.event.release.tag_name }}"; exit 1; }
+          versao=$(python -c "import runpy;print(runpy.run_path('src/parqlens/_version.py')['__version__'])")
+          test "v$versao" = "$RELEASE_TAG" || {
+            echo "::error::pyproject tem $versao, a tag é $RELEASE_TAG"; exit 1; }
       - run: |
           pip install build twine
           python -m build
@@ -38,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: testpypi
-      url: https://test.pypi.org/p/parquetguard
+      url: https://test.pypi.org/p/parqlens
     permissions:
       id-token: write
     steps:
@@ -50,12 +52,34 @@ jobs:
         with:
           repository-url: https://test.pypi.org/legacy/
 
-  pypi:
+  verificar-testpypi:
     needs: testpypi
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Instalar a distribuição publicada e validar o quickstart
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python -m venv /tmp/parqlens-testpypi
+          source /tmp/parqlens-testpypi/bin/activate
+          python -m pip install pyarrow
+          for attempt in 1 2 3 4 5; do
+            if python -m pip install --no-deps --index-url https://test.pypi.org/simple/ "parqlens==${RELEASE_TAG#v}"; then break; fi
+            if [ "$attempt" = 5 ]; then exit 1; fi
+            sleep 15
+          done
+          python -m parqlens --version
+          python -c "import tempfile, pathlib, pyarrow as pa, pyarrow.parquet as pq; from parqlens import scan, validate; d=pathlib.Path(tempfile.mkdtemp()); pq.write_table(pa.table({'id':[1]}), d/'part.parquet'); assert validate(scan(d))['ok']"
+
+  pypi:
+    needs: verificar-testpypi
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/parquetguard
+      url: https://pypi.org/p/parqlens
     permissions:
       id-token: write
     steps:

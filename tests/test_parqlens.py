@@ -5,8 +5,8 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from parquetguard import compare, contract, load, scan, validate
-from parquetguard.cli import main
+from parqlens import compare, contract, load, scan, validate
+from parqlens.cli import main
 
 
 def part(path: Path, schema: pa.Schema | None = None) -> None:

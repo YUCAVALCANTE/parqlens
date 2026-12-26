@@ -1,13 +1,13 @@
-# ParquetGuard
+# ParqLens
 
 **Parquet Schema & Integrity Analyzer** — part of the [Open Data Engineering Toolkit](https://github.com/YUCAVALCANTE/open-data-engineering-toolkit).
 
-Detect schema drift across local Parquet partitions before a pipeline consumes them. ParquetGuard reads file footers only, inspects Arrow schemas, row counts and row groups, records unreadable files, and produces deterministic JSON manifests and reports. It never rewrites source files.
+Detect schema drift across local Parquet partitions before a pipeline consumes them. ParqLens reads file footers only, inspects Arrow schemas, row counts and row groups, records unreadable files, and produces deterministic JSON manifests and reports. It never rewrites source files.
 
 ## Installation
 
 ```sh
-pip install parquetguard
+pip install parqlens
 ```
 
 Python 3.11+; requires PyArrow. For a source checkout: `pip install -e .`.
@@ -15,7 +15,7 @@ Python 3.11+; requires PyArrow. For a source checkout: `pip install -e .`.
 ## Quickstart (Python)
 
 ```python
-from parquetguard import scan, validate, compare
+from parqlens import scan, validate, compare
 
 baseline = scan("data/previous")
 candidate = scan("data/current")
@@ -30,11 +30,11 @@ print(validate(candidate))
 ## CLI
 
 ```sh
-parquetguard scan data/previous -o previous.json
-parquetguard scan data/current -o current.json
-parquetguard check current.json -o check.json
-parquetguard compare previous.json current.json -o drift.json
-parquetguard check current.json --contract schema.json -o contract-report.json
+parqlens scan data/previous -o previous.json
+parqlens scan data/current -o current.json
+parqlens check current.json -o check.json
+parqlens compare previous.json current.json -o drift.json
+parqlens check current.json --contract schema.json -o contract-report.json
 ```
 
 Omit `-o` to write JSON to stdout. Output files are created exclusively (existing files are never overwritten). Exit codes: **0** consistent, **1** schema differences, **2** invalid input, unreadable footer or other operational error. Scan emits a manifest even if checks fail.
@@ -43,7 +43,7 @@ Example contract (`schema.json`):
 
 ```json
 {
-  "kind": "parquetguard-contract",
+  "kind": "parqlens-contract",
   "version": 1,
   "fields": [
     {"name": "id", "type": "int64", "nullable": true},

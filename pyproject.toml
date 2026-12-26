@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "parquetguard"
+name = "parqlens"
 dynamic = ["version"]
 description = "Parquet footer schema and integrity analyzer"
 readme = "README.md"
@@ -28,25 +28,25 @@ classifiers = [
 dependencies = ["pyarrow>=19"]
 
 [project.scripts]
-parquetguard = "parquetguard.cli:main"
+parqlens = "parqlens.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
 
 [project.urls]
-Homepage = "https://github.com/YUCAVALCANTE/parquetguard"
-Issues = "https://github.com/YUCAVALCANTE/parquetguard/issues"
-Changelog = "https://github.com/YUCAVALCANTE/parquetguard/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/YUCAVALCANTE/parqlens"
+Issues = "https://github.com/YUCAVALCANTE/parqlens/issues"
+Changelog = "https://github.com/YUCAVALCANTE/parqlens/blob/main/CHANGELOG.md"
 Toolkit = "https://github.com/YUCAVALCANTE/open-data-engineering-toolkit"
 
 [tool.setuptools.dynamic]
-version = { attr = "parquetguard._version.__version__" }
+version = { attr = "parqlens._version.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-parquetguard = ["py.typed"]
+parqlens = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

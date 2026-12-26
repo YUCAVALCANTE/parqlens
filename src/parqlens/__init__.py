@@ -1,7 +1,7 @@
 """Parquet schema and integrity analyzer."""
 
-from parquetguard._version import __version__ as __version__
-from parquetguard.core import (
+from parqlens._version import __version__ as __version__
+from parqlens.core import (
     Contract,
     Difference,
     Field,

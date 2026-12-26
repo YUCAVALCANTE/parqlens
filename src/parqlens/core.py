@@ -29,14 +29,14 @@ class ScanError(TypedDict):
 
 
 class Manifest(TypedDict):
-    kind: Literal["parquetguard-manifest"]
+    kind: Literal["parqlens-manifest"]
     version: Literal[1]
     files: list[Partition]
     errors: list[ScanError]
 
 
 class Contract(TypedDict):
-    kind: Literal["parquetguard-contract"]
+    kind: Literal["parqlens-contract"]
     version: Literal[1]
     fields: list[Field]
 
@@ -50,7 +50,7 @@ class Difference(TypedDict):
 
 
 class Report(TypedDict):
-    kind: Literal["parquetguard-report"]
+    kind: Literal["parqlens-report"]
     version: Literal[1]
     ok: bool
     checked_files: int
@@ -135,7 +135,7 @@ def scan(directory: str | Path) -> Manifest:
     if not files and not errors:
         errors.append({"path": ".", "message": "no .parquet files found"})
     return {
-        "kind": "parquetguard-manifest",
+        "kind": "parqlens-manifest",
         "version": 1,
         "files": sorted(files, key=lambda f: f["path"]),
         "errors": sorted(errors, key=lambda e: e["path"]),
@@ -144,7 +144,7 @@ def scan(directory: str | Path) -> Manifest:
 
 def contract(fields: list[Field]) -> Contract:
     """Make a versioned strict schema contract from field definitions."""
-    return {"kind": "parquetguard-contract", "version": 1, "fields": _fields(fields)}
+    return {"kind": "parqlens-contract", "version": 1, "fields": _fields(fields)}
 
 
 def load(path: str | Path) -> Manifest | Contract:
@@ -152,9 +152,9 @@ def load(path: str | Path) -> Manifest | Contract:
     raw: object = json.loads(Path(path).read_text(encoding="utf-8"))
     if not isinstance(raw, dict) or type(raw.get("version")) is not int or raw["version"] != 1:
         raise ValueError("unsupported manifest/contract version")
-    if raw.get("kind") == "parquetguard-contract":
+    if raw.get("kind") == "parqlens-contract":
         return contract(_fields(raw.get("fields")))
-    if raw.get("kind") != "parquetguard-manifest":
+    if raw.get("kind") != "parqlens-manifest":
         raise ValueError("unknown document kind")
     files: list[Partition] = []
     errors: list[ScanError] = []
@@ -184,7 +184,7 @@ def load(path: str | Path) -> Manifest | Contract:
         errors.append({"path": error["path"], "message": error["message"]})
     if not files and not errors:
         raise ValueError("empty manifest")
-    return {"kind": "parquetguard-manifest", "version": 1, "files": files, "errors": errors}
+    return {"kind": "parqlens-manifest", "version": 1, "files": files, "errors": errors}
 
 
 def _diff(expected: list[Field], actual: list[Field], path: str) -> list[Difference]:
@@ -261,7 +261,7 @@ def _report(manifest: Manifest, expected: list[Field] | None) -> Report:
         for file in files:
             differences.extend(_diff(expected, file["fields"], file["path"]))
     return {
-        "kind": "parquetguard-report",
+        "kind": "parqlens-report",
         "version": 1,
         "ok": not errors and not differences,
         "checked_files": len(files),
@@ -291,7 +291,7 @@ def compare(baseline: Manifest, candidate: Manifest) -> Report:
         )
         errors.extend(candidate["errors"])
         return {
-            "kind": "parquetguard-report",
+            "kind": "parqlens-report",
             "version": 1,
             "ok": False,
             "checked_files": 0,

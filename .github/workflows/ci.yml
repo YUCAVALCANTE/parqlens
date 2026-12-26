@@ -55,9 +55,9 @@ jobs:
         run: |
           python -m venv /tmp/limpo
           /tmp/limpo/bin/pip install dist/*.whl
-          cd /tmp && /tmp/limpo/bin/python -c "import parquetguard; print(parquetguard.__version__)"
-          /tmp/limpo/bin/python -m parquetguard --help
-          /tmp/limpo/bin/python -c "import tempfile, pathlib, pyarrow as pa, pyarrow.parquet as pq; from parquetguard import scan, validate; d=pathlib.Path(tempfile.mkdtemp()); pq.write_table(pa.table({'id':[1]}), d/'part.parquet'); assert validate(scan(d))['ok']"
+          cd /tmp && /tmp/limpo/bin/python -c "import parqlens; print(parqlens.__version__)"
+          /tmp/limpo/bin/python -m parqlens --help
+          /tmp/limpo/bin/python -c "import tempfile, pathlib, pyarrow as pa, pyarrow.parquet as pq; from parqlens import scan, validate; d=pathlib.Path(tempfile.mkdtemp()); pq.write_table(pa.table({'id':[1]}), d/'part.parquet'); assert validate(scan(d))['ok']"
       - uses: actions/upload-artifact@v7
         with:
           name: dist

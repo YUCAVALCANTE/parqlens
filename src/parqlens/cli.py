@@ -7,8 +7,8 @@ import json
 import sys
 from pathlib import Path
 
-from parquetguard import __version__, compare, load, scan, validate
-from parquetguard.core import Report
+from parqlens import __version__, compare, load, scan, validate
+from parqlens.core import Report
 
 
 def _write(document: object, output: Path | None) -> None:
@@ -26,7 +26,7 @@ def _status(report: Report) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="parquetguard", description=__doc__)
+    parser = argparse.ArgumentParser(prog="parqlens", description=__doc__)
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="command", required=True)
     scan_cmd = sub.add_parser("scan", help="inspect directory and emit manifest JSON")
@@ -47,22 +47,22 @@ def main(argv: list[str] | None = None) -> int:
             return _status(validate(scanned))
         if args.command == "check":
             manifest = load(args.manifest)
-            if manifest["kind"] != "parquetguard-manifest":
+            if manifest["kind"] != "parqlens-manifest":
                 raise ValueError("check expects a manifest")
             expected = load(args.contract) if args.contract else None
-            if expected is not None and expected["kind"] != "parquetguard-contract":
+            if expected is not None and expected["kind"] != "parqlens-contract":
                 raise ValueError("--contract expects a contract")
             report = validate(manifest, expected)
         else:
             baseline, candidate = load(args.baseline), load(args.candidate)
             if (
-                baseline["kind"] != "parquetguard-manifest"
-                or candidate["kind"] != "parquetguard-manifest"
+                baseline["kind"] != "parqlens-manifest"
+                or candidate["kind"] != "parqlens-manifest"
             ):
                 raise ValueError("compare expects two manifests")
             report = compare(baseline, candidate)
         _write(report, args.output)
         return _status(report)
     except (OSError, ValueError) as exc:
-        print(f"parquetguard: {exc}", file=sys.stderr)
+        print(f"parqlens: {exc}", file=sys.stderr)
         return 2
